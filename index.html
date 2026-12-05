@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SlideAd AI Pro — Studio Video Iklan Presentasi Sinematik MP4</title>
+  <title>StoryboardVideo AI Pro — Pembuat Video Iklan dari Storyboard & Narasi MP4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: #050811;
+      background: #060913;
       color: #f8fafc;
     }
     .glass-panel {
-      background: rgba(13, 20, 38, 0.82);
+      background: rgba(15, 23, 42, 0.84);
       backdrop-filter: blur(16px);
       border: 1px solid rgba(148, 163, 184, 0.16);
     }
@@ -28,15 +28,15 @@
   <header class="border-b border-slate-800/80 bg-slate-950/90 sticky top-0 z-30 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-fuchsia-500 to-amber-500 flex items-center justify-center font-extrabold text-white shadow-lg shadow-indigo-500/30">
-          🎬
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-amber-500 flex items-center justify-center font-extrabold text-white shadow-lg shadow-indigo-500/30">
+          🎞️
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white">SlideAd AI Pro <span class="text-amber-400">Cinema Edition</span></h1>
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white">StoryboardVideo AI Pro</h1>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">GitHub Pages Ready</span>
           </div>
-          <p class="text-xs text-slate-400">1 Perintah &rarr; Hook + Slide Presentasi Pro + 2–5 Karakter + Suara Natural + Export MP4</p>
+          <p class="text-xs text-slate-400">Upload Gambar Storyboard + Prompt Image-to-Video + Narasi &rarr; Export MP4</p>
         </div>
       </div>
 
@@ -51,237 +51,217 @@
   <!-- MAIN CONTENT -->
   <main class="max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
 
-    <!-- LEFT PANEL: INPUT & KONTROL -->
-    <div class="lg:col-span-5 space-y-4">
+    <!-- LEFT PANEL: UPLOAD STORYBOARD & SCENE EDITOR -->
+    <div class="lg:col-span-6 space-y-4">
 
-      <!-- 1. PERINTAH PRODUK -->
+      <!-- 1. UPLOAD BATCH GAMBAR STORYBOARD -->
       <div class="glass-panel rounded-2xl p-4 space-y-3 shadow-xl">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Perintah Produk Anda</span>
-          <span class="text-[11px] text-slate-400">Durasi Otomatis dari Narasi</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Upload Gambar Storyboard Anda</span>
+          <span id="totalDurationBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Durasi: 00:24</span>
         </div>
 
-        <textarea id="productPrompt" rows="4" class="w-full rounded-xl bg-slate-900/90 border border-slate-700/80 focus:border-indigo-500 focus:outline-none p-3 text-sm text-slate-100 leading-relaxed" placeholder="Contoh: Buatkan iklan presentasi untuk Belajar For Kids Pro, aplikasi edukasi anak membaca, berhitung, dan cetak worksheet A4, harga diskon Rp 28.000 dari Rp 150.000..."></textarea>
+        <label class="block cursor-pointer rounded-2xl border-2 border-dashed border-indigo-500/40 hover:border-indigo-400 bg-slate-900/70 p-4 text-center transition">
+          <div class="text-2xl mb-1">🖼️</div>
+          <div class="text-xs font-bold text-white">Klik untuk Upload Gambar Storyboard (Bisa Pilih Banyak Sekaligus)</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Setiap gambar akan otomatis menjadi 1 Adegan (Scene) berurutan</div>
+          <input type="file" id="batchStoryboardInput" accept="image/*" multiple class="hidden" onchange="handleBatchStoryboardUpload(event)" />
+        </label>
 
-        <!-- PRESET CONTOH CEPAT -->
-        <div class="flex flex-wrap gap-1.5">
-          <button onclick="applyPreset('kids')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
-            ✨ Belajar For Kids Pro
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button onclick="addEmptyScene()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition cursor-pointer">
+            + Tambah Adegan Baru
           </button>
-          <button onclick="applyPreset('soal')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
-            📝 SoalCraft AI Pro
+          <button onclick="autoFillPromptsAndNarration()" class="px-3 py-1.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 text-xs font-bold text-indigo-300 border border-indigo-500/40 transition cursor-pointer">
+            ✨ Bantu Isi Prompt & Narasi Otomatis
           </button>
-          <button onclick="applyPreset('kopi')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
-            ☕ Kopi Gula Aren
-          </button>
-        </div>
-
-        <!-- UPLOAD GAMBAR PRODUK -->
-        <div class="pt-1">
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Foto / Screenshot Produk (Opsional — Tampil 100% Utuh)</label>
-          <div class="flex items-center gap-2">
-            <label class="flex-1 cursor-pointer rounded-xl border border-dashed border-slate-600 hover:border-indigo-400 bg-slate-900/60 px-3 py-2 text-xs text-slate-300 text-center transition">
-              <span id="uploadLabel">📁 Pilih Gambar Produk (JPG/PNG)</span>
-              <input type="file" id="imageInput" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event)" />
-            </label>
-            <button onclick="clearUploadedImages()" id="clearImgBtn" class="hidden px-2.5 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold cursor-pointer">Hapus</button>
-          </div>
-          <div id="thumbStrip" class="flex gap-2 mt-2 overflow-x-auto"></div>
         </div>
       </div>
 
-      <!-- 2. PENGATURAN KARAKTER, GAYA SLIDE & SUARA -->
-      <div class="glass-panel rounded-2xl p-4 space-y-3 shadow-xl">
-        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Presenter, Tema Visual & Suara</span>
-
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-1">Karakter</label>
-            <select id="charCount" onchange="regenerateFromPrompt()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white focus:outline-none">
-              <option value="2">2 Karakter</option>
-              <option value="3" selected>3 Karakter</option>
-              <option value="4">4 Karakter</option>
-              <option value="5">5 Karakter</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-1">Rasio Video</label>
-            <select id="aspectRatio" onchange="updateCanvasDimensions()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white focus:outline-none">
-              <option value="16:9" selected>16:9 YouTube</option>
-              <option value="9:16">9:16 Reels/TikTok</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-1">Tema Slide Pro</label>
-            <select id="slideTheme" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white focus:outline-none">
-              <option value="keynote" selected>Keynote Dark Pro</option>
-              <option value="royal">Royal Aurora</option>
-              <option value="emerald">Emerald Modern</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- KONTROL SUARA ANTI-BISU -->
-        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-emerald-400">🔊 Sistem Suara Narasi Ganda</span>
-            <button onclick="testVoiceAudio()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition cursor-pointer">
-              ▶ Tes Suara
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] text-slate-400 mb-1">Mesin Suara</label>
-              <select id="ttsEngine" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 text-xs text-white">
-                <option value="auto" selected>Auto (Browser + Cloud TTS)</option>
-                <option value="cloud">Cloud TTS Indonesia (Anti-Bisu)</option>
-                <option value="browser">Browser Neural TTS</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] text-slate-400 mb-1">Musik Latar Sinematik</label>
-              <select id="bgmToggle" class="w-full rounded-lg bg-slate-800 border border-slate-700 px-2 py-1.5 text-xs text-white">
-                <option value="on" selected>Aktif (Upbeat Soft)</option>
-                <option value="off">Nonaktif (Suara Saja)</option>
-              </select>
-            </div>
-          </div>
-          <p id="audioStatusText" class="text-[11px] text-slate-400">Status Audio: Siap — Klik "Tes Suara" atau "Putar Presentasi".</p>
-        </div>
-
-        <!-- GEMINI API OPSIONAL -->
-        <details class="text-xs text-slate-400">
-          <summary class="cursor-pointer hover:text-slate-200 font-medium">⚙️ Gemini API Key (Opsional — Kosongkan untuk Mode Gratis)</summary>
-          <input type="password" id="geminiApiKey" placeholder="Tempel AIzaSy... (opsional)" class="mt-2 w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white" />
-        </details>
-
-        <button onclick="generatePresentation(true)" id="generateBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-indigo-600 hover:from-indigo-500 hover:to-fuchsia-500 text-white font-extrabold text-sm shadow-lg shadow-indigo-600/30 transition cursor-pointer">
-          ⚡ Buat Hook & Presentasi Otomatis
-        </button>
-      </div>
-
-      <!-- 3. EDITOR SLIDE & HOOK TERDETEKSI -->
+      <!-- 2. DAFTAR ADEGAN (STORYBOARD + IMAGE-TO-VIDEO PROMPT + NARASI) -->
       <div class="glass-panel rounded-2xl p-4 space-y-3 shadow-xl">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-purple-400">3. Struktur Slide & Durasi Otomatis</span>
-          <span id="totalDurationBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">00:48</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Detail Adegan (Gambar, Prompt Gerak & Narasi)</span>
+          <span class="text-[11px] text-slate-400" id="sceneCountLabel">3 Adegan</span>
         </div>
 
-        <div id="hookBanner" class="p-2.5 rounded-xl bg-indigo-950/70 border border-indigo-500/30 text-xs text-indigo-200">
-          <strong>Hook Terpilih:</strong> —
-        </div>
-
-        <div id="slideListEditor" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+        <div id="scenesContainer" class="space-y-3 max-h-[520px] overflow-y-auto pr-1"></div>
       </div>
 
     </div>
 
-    <!-- RIGHT PANEL: PANGGUNG PRESENTASI & EXPORT MP4 -->
-    <div class="lg:col-span-7 space-y-4">
-      <div class="glass-panel rounded-2xl p-4 shadow-2xl space-y-3">
+    <!-- RIGHT PANEL: PREVIEW VIDEO, SUARA & EXPORT MP4 -->
+    <div class="lg:col-span-6 space-y-4">
 
-        <!-- TOP INFO BAR -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- PENGATURAN VIDEO & SUARA -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Pengaturan Rasio, Subtitle & Suara</span>
+          <button onclick="testVoiceAudio()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition cursor-pointer">
+            ▶ Tes Suara
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Rasio Video</label>
+            <select id="aspectRatio" onchange="updateCanvasDimensions()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white focus:outline-none">
+              <option value="9:16" selected>9:16 (TikTok/Reels)</option>
+              <option value="16:9">16:9 (YouTube)</option>
+              <option value="1:1">1:1 (Feed/Square)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Gaya Suara Narator</label>
+            <select id="voiceStyle" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white focus:outline-none">
+              <option value="energetic" selected>Promosi Enerjik</option>
+              <option value="warm">Ramah & Hangat</option>
+              <option value="deep">Tegas & Berwibawa</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Subtitle Layar</label>
+            <select id="subtitleToggle" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-xs text-white focus:outline-none">
+              <option value="on" selected>Tampilkan Subtitle</option>
+              <option value="off">Bersih (Tanpa Teks)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Mesin Suara Narasi</label>
+            <select id="ttsEngine" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
+              <option value="auto" selected>Auto (Browser + Cloud TTS)</option>
+              <option value="cloud">Cloud TTS Indonesia (Anti-Bisu)</option>
+              <option value="browser">Browser Neural TTS</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">Musik Latar (BGM)</label>
+            <select id="bgmToggle" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white">
+              <option value="on" selected>Aktif (Upbeat Lembut)</option>
+              <option value="off">Nonaktif (Suara Saja)</option>
+            </select>
+          </div>
+        </div>
+        <p id="audioStatusText" class="text-[11px] text-slate-400">Status Audio: Siap memutar narasi tiap adegan storyboard.</p>
+      </div>
+
+      <!-- PANGGUNG PREVIEW VIDEO -->
+      <div class="glass-panel rounded-2xl p-4 shadow-2xl space-y-3">
+        <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-xs font-bold text-slate-200" id="stageStatusLabel">Panggung Presentasi Interaktif Siap</span>
+            <span class="text-xs font-bold text-slate-200" id="stageStatusLabel">Preview Storyboard Siap Diputar</span>
           </div>
-          <div class="text-xs text-slate-400 font-mono" id="timeDisplay">00:00 / 00:48</div>
+          <div class="text-xs text-slate-400 font-mono" id="timeDisplay">00:00 / 00:24</div>
         </div>
 
         <!-- CANVAS STAGE -->
         <div class="relative w-full bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center shadow-inner">
-          <canvas id="stageCanvas" width="1280" height="720" onclick="spawnClickBurst(event)" class="w-full h-auto max-h-[540px] object-contain cursor-pointer"></canvas>
+          <canvas id="stageCanvas" width="720" height="1280" class="w-full h-auto max-h-[520px] object-contain cursor-pointer"></canvas>
 
-          <!-- OVERLAY START BUTTON -->
           <div id="playOverlay" onclick="startPlayback(false)" class="absolute inset-0 bg-slate-950/45 hover:bg-slate-950/25 flex flex-col items-center justify-center cursor-pointer transition group">
-            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-fuchsia-600 group-hover:scale-110 transition flex items-center justify-center text-white text-2xl shadow-2xl shadow-indigo-600/50">
+            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 group-hover:scale-110 transition flex items-center justify-center text-white text-2xl shadow-2xl">
               ▶
             </div>
             <span class="mt-3 px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-700 text-xs font-bold text-white">
-              Klik untuk Putar Presentasi Sinematik + Suara
+              Klik untuk Putar Storyboard + Narasi
             </span>
           </div>
         </div>
 
         <!-- PROGRESS BAR -->
         <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden cursor-pointer" onclick="seekTimeline(event)">
-          <div id="progressBarFill" class="h-full bg-gradient-to-r from-indigo-500 via-fuchsia-500 to-amber-400 w-0 transition-all duration-150"></div>
+          <div id="progressBarFill" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-400 w-0 transition-all duration-150"></div>
         </div>
 
-        <!-- ACTION CONTROLS -->
+        <!-- TOMBOL AKSI UTAMA -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div class="flex items-center gap-2">
-            <button onclick="startPlayback(false)" id="playBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-indigo-600/25 transition cursor-pointer">
-              ▶ Putar Presentasi + Suara
+            <button onclick="startPlayback(false)" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-indigo-600/25 transition cursor-pointer">
+              ▶ Putar Video + Suara
             </button>
             <button onclick="stopPlayback()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition cursor-pointer">
               ⏹ Stop
             </button>
           </div>
 
-          <button onclick="startRecordingMP4()" id="recordBtn" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-amber-500/25 transition cursor-pointer">
+          <button onclick="startRecordingMP4()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-amber-500/25 transition cursor-pointer">
             🎬 Render & Download Video MP4
           </button>
         </div>
 
-        <!-- RECORDING STATUS BOX -->
         <div id="recordStatusBox" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 flex items-center justify-between">
-          <span id="recordStatusMsg">Sedang merekam presentasi sinematik + audio...</span>
+          <span>Sedang merender adegan storyboard + narasi menjadi MP4...</span>
           <span id="recordPercent" class="font-extrabold">0%</span>
         </div>
-
       </div>
-    </div>
 
+    </div>
   </main>
 
   <script>
     // =========================================================================
-    // 1. DATA KARAKTER PRESENTER (2 - 5 KARAKTER) & PALET SLIDE PROFESIONAL
+    // 1. DATA ADEGAN STORYBOARD (GAMBAR + PROMPT IMAGE-TO-VIDEO + NARASI)
     // =========================================================================
-    const CHARACTERS = [
-      { id: 0, name: "Raka", role: "Host", skin: "#f1c27d", hair: "#1e293b", outfit: "#4f46e5", accent: "#818cf8", glasses: true, pitch: 0.96, rate: 1.02 },
-      { id: 1, name: "Nadia", role: "Ahli Produk", skin: "#ffdbac", hair: "#3b2f2f", outfit: "#db2777", accent: "#f472b6", glasses: false, pitch: 1.14, rate: 1.03 },
-      { id: 2, name: "Bima", role: "Penanya", skin: "#e0ac69", hair: "#0f172a", outfit: "#0284c7", accent: "#38bdf8", glasses: false, pitch: 1.04, rate: 1.05 },
-      { id: 3, name: "Sinta", role: "Testimoni", skin: "#ffe0bd", hair: "#4a3728", outfit: "#059669", accent: "#34d399", glasses: true, pitch: 1.20, rate: 1.02 },
-      { id: 4, name: "Pak Hendra", role: "Mentor", skin: "#d2996c", hair: "#cbd5e1", outfit: "#d97706", accent: "#fbbf24", glasses: true, pitch: 0.86, rate: 0.98 }
+    const MOTION_PRESETS = [
+      { value: "zoom-in", label: "Zoom In Perlahan (Fokus ke Produk)" },
+      { value: "zoom-out", label: "Zoom Out Sinematik (Menampilkan Keseluruhan)" },
+      { value: "pan-right", label: "Geser Kamera Kiri ke Kanan (Pan Right)" },
+      { value: "pan-left", label: "Geser Kamera Kanan ke Kiri (Pan Left)" },
+      { value: "float-glow", label: "Melayang Halus + Kilau Cahaya Emas" },
+      { value: "pulse-action", label: "Gerak Dinamis + Partikel Konfeti Promo" }
     ];
 
-    const SLIDE_ACCENTS = [
-      { badge: "MASALAH & TANTANGAN", primary: "#6366f1", secondary: "#a855f7", tag: "⚡ Fakta Penting" },
-      { badge: "SOLUSI TERBAIK", primary: "#0ea5e9", secondary: "#6366f1", tag: "🚀 Inovasi Baru" },
-      { badge: "FITUR UNGGULAN", primary: "#10b981", secondary: "#06b6d4", tag: "💎 Siap Pakai" },
-      { badge: "BUKTI & HASIL NYATA", primary: "#8b5cf6", secondary: "#ec4899", tag: "⭐ Teruji Efektif" },
-      { badge: "PENAWARAN SPESIAL", primary: "#f59e0b", secondary: "#ef4444", tag: "🔥 Promo Terbatas" }
+    let scenes = [
+      {
+        id: 1,
+        imageObj: null,
+        imageDataUrl: "",
+        motionPreset: "zoom-in",
+        motionPrompt: "Kamera zoom in perlahan menyorot ekspresi karakter dan tampilan utama produk dengan pencahayaan hangat",
+        narration: "Masih bingung cari solusi yang praktis dan cepat? Sekarang semuanya jadi jauh lebih mudah dalam satu langkah!",
+        duration: 7.5,
+        startTime: 0,
+        endTime: 7.5
+      },
+      {
+        id: 2,
+        imageObj: null,
+        imageDataUrl: "",
+        motionPreset: "pan-right",
+        motionPrompt: "Kamera bergerak halus dari kiri ke kanan memperlihatkan detail fitur unggulan pada storyboard tanpa mengubah bentuk asli",
+        narration: "Lihat betapa lengkap dan rapi fiturnya. Dirancang khusus agar siapa saja bisa langsung memakainya tanpa ribet.",
+        duration: 7.5,
+        startTime: 7.5,
+        endTime: 15.0
+      },
+      {
+        id: 3,
+        imageObj: null,
+        imageDataUrl: "",
+        motionPreset: "pulse-action",
+        motionPrompt: "Zoom out ringan dengan efek kilau cahaya dan konfeti perayaan pada penawaran harga promo spesial",
+        narration: "Dapatkan penawaran spesial hari ini sebelum kuota promo berakhir. Klik tombol sekarang juga!",
+        duration: 7.5,
+        startTime: 15.0,
+        endTime: 22.5
+      }
     ];
 
-    const PRESETS = {
-      kids: "Buatkan iklan presentasi untuk Belajar For Kids Pro, aplikasi belajar interaktif anak membaca, menulis, phonics, berhitung cepat, dan cetak worksheet A4 plus sertifikat. Harga promo spesial Rp 28.000 saja dari harga normal Rp 150.000, sekali bayar akses selamanya.",
-      soal: "Buatkan iklan presentasi untuk SoalCraft AI Pro, aplikasi pembuat soal ujian otomatis 40 mata pelajaran Kurikulum Merdeka dan Deep Learning, langsung ekspor ke Word dan PDF siap cetak tanpa edit ulang. Harga spesial Rp 35.000.",
-      kopi: "Buatkan iklan presentasi untuk Kopi Susu Gula Aren Nusantara, racikan biji kopi Arabika pilihan dengan gula aren organik murni, nikmat diminum dingin saat kerja atau santai, paket hemat 3 botol cuma Rp 45.000 gratis ongkir."
-    };
-
-    // =========================================================================
-    // 2. STATE GLOBAL
-    // =========================================================================
-    let slides = [];
-    let selectedHook = "";
-    let detectedPriceBadge = "PROMO SPESIAL";
-    let uploadedImages = [];
-    let totalDurationSec = 48;
+    let totalDurationSec = 22.5;
     let isPlaying = false;
     let isRecording = false;
     let playbackStartTime = 0;
     let currentTimeSec = 0;
-    let activeSlideIndex = 0;
-    let lastSpokenSlide = -1;
-    let burstParticles = [];
+    let activeSceneIndex = 0;
+    let lastSpokenScene = -1;
 
-    // Audio & Recording Globals
+    // Audio & Recorder
     let audioCtx = null;
     let masterDest = null;
     let bgmGain = null;
@@ -293,33 +273,31 @@
     const canvas = document.getElementById("stageCanvas");
     const ctx = canvas.getContext("2d");
 
-    // Partikel Bokeh & Konfeti
-    const ambientOrbs = Array.from({ length: 24 }, () => ({
+    const sparkles = Array.from({ length: 30 }, () => ({
       x: Math.random(),
       y: Math.random(),
-      r: 2 + Math.random() * 5,
-      vx: (Math.random() - 0.5) * 0.0008,
-      vy: -0.0005 - Math.random() * 0.001,
-      hue: Math.random() > 0.5 ? 45 : 245,
-      alpha: 0.2 + Math.random() * 0.5
+      r: 1.5 + Math.random() * 3.5,
+      vy: -0.0006 - Math.random() * 0.001,
+      alpha: 0.25 + Math.random() * 0.6
     }));
 
-    const confettiPieces = Array.from({ length: 45 }, () => ({
+    const confetti = Array.from({ length: 40 }, () => ({
       x: Math.random(),
       y: Math.random(),
-      w: 6 + Math.random() * 6,
-      h: 4 + Math.random() * 5,
-      vy: 0.002 + Math.random() * 0.003,
+      w: 7,
+      h: 5,
+      vy: 0.0025 + Math.random() * 0.003,
       rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.12,
+      vrot: (Math.random() - 0.5) * 0.14,
       color: ["#fbbf24", "#38bdf8", "#f472b6", "#34d399", "#a78bfa"][Math.floor(Math.random() * 5)]
     }));
 
     // =========================================================================
-    // 3. INISIALISASI & PRESET
+    // 2. INISIALISASI & RENDER UI DAFTAR ADEGAN
     // =========================================================================
     window.addEventListener("DOMContentLoaded", () => {
-      applyPreset("kids");
+      recalculateTimeline();
+      renderScenesEditor();
       if ("speechSynthesis" in window) {
         window.speechSynthesis.getVoices();
         window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
@@ -327,9 +305,241 @@
       renderLoop();
     });
 
-    function applyPreset(key) {
-      document.getElementById("productPrompt").value = PRESETS[key] || PRESETS.kids;
-      generatePresentation(false);
+    function estimateSpeechDuration(text) {
+      const words = text.trim().split(/\s+/).filter(Boolean).length;
+      return Math.max(5.0, Math.round((words / 2.2 + 1.6) * 10) / 10);
+    }
+
+    function recalculateTimeline() {
+      let cursor = 0;
+      scenes.forEach((sc, idx) => {
+        sc.id = idx + 1;
+        sc.duration = estimateSpeechDuration(sc.narration);
+        sc.startTime = cursor;
+        cursor += sc.duration;
+        sc.endTime = cursor;
+      });
+      totalDurationSec = Math.max(5, Math.round(cursor * 10) / 10);
+      document.getElementById("totalDurationBadge").textContent = `Durasi: ${formatTime(totalDurationSec)}`;
+      document.getElementById("sceneCountLabel").textContent = `${scenes.length} Adegan`;
+      document.getElementById("timeDisplay").textContent = `${formatTime(currentTimeSec)} / ${formatTime(totalDurationSec)}`;
+    }
+
+    function renderScenesEditor() {
+      const container = document.getElementById("scenesContainer");
+      container.innerHTML = "";
+
+      scenes.forEach((sc, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-2xl bg-slate-900/95 border border-slate-800 space-y-2.5 shadow-md";
+
+        const presetOptions = MOTION_PRESETS.map(p =>
+          `<option value="${p.value}" ${sc.motionPreset === p.value ? "selected" : ""}>${p.label}</option>`
+        ).join("");
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-[11px] font-extrabold">Adegan ${idx + 1}</span>
+              <span class="text-[11px] font-mono text-amber-300">Durasi: ${sc.duration.toFixed(1)} detik</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="previewSingleScene(${idx})" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-emerald-300 font-bold cursor-pointer" title="Pratinjau Adegan Ini">▶ Cek</button>
+              ${scenes.length > 1 ? `<button onclick="removeScene(${idx})" class="px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-[10px] text-rose-300 font-bold cursor-pointer">✕</button>` : ""}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-3 items-start">
+            <!-- THUMBNAIL GAMBAR STORYBOARD -->
+            <div class="col-span-4">
+              <label class="block cursor-pointer group relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 aspect-square flex items-center justify-center">
+                ${sc.imageDataUrl
+                  ? `<img src="${sc.imageDataUrl}" class="w-full h-full object-contain" />`
+                  : `<div class="text-center p-2"><div class="text-lg">🖼️</div><div class="text-[10px] text-slate-400">Upload Gambar ${idx + 1}</div></div>`
+                }
+                <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[10px] font-bold text-white transition">
+                  Ganti Gambar
+                </div>
+                <input type="file" accept="image/*" class="hidden" onchange="handleSingleSceneImage(event, ${idx})" />
+              </label>
+            </div>
+
+            <!-- PROMPT IMAGE-TO-VIDEO & NARASI -->
+            <div class="col-span-8 space-y-2">
+              <div>
+                <label class="block text-[10px] font-bold text-indigo-300 mb-1">🎥 Gerak Kamera & Prompt Image-to-Video:</label>
+                <select onchange="updateSceneMotionPreset(${idx}, this.value)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2 py-1.5 text-[11px] text-white mb-1.5">
+                  ${presetOptions}
+                </select>
+                <input type="text" value="${sc.motionPrompt.replace(/"/g, "&quot;")}" onchange="updateSceneMotionPrompt(${idx}, this.value)" placeholder="Prompt gerak video untuk gambar ini..." class="w-full rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-1.5 text-[11px] text-slate-300 focus:border-indigo-500 focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-bold text-amber-300 mb-1">🎙️ Narasi Suara Adegan ${idx + 1}:</label>
+                <textarea rows="2" onchange="updateSceneNarration(${idx}, this.value)" placeholder="Ketik naskah narasi yang dibacakan pada gambar ini..." class="w-full rounded-lg bg-slate-950 border border-slate-800 p-2 text-xs text-white focus:border-amber-500 focus:outline-none">${sc.narration}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 3. HANDLER UPLOAD & EDIT ADEGAN
+    // =========================================================================
+    function handleBatchStoryboardUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      const defaultPrompts = [
+        "Zoom in perlahan ke subjek utama storyboard dengan pencahayaan sinematik hangat",
+        "Geser kamera halus dari kiri ke kanan menampilkan detail fitur dan tampilan storyboard",
+        "Zoom out dinamis memperlihatkan manfaat utama dengan partikel cahaya lembut",
+        "Gerak melayang halus menjaga seluruh teks dan gambar storyboard tetap tajam",
+        "Zoom in berdenyut dengan konfeti perayaan pada adegan penawaran penutup"
+      ];
+
+      const defaultNarrations = [
+        "Perhatikan baik-baik! Inilah solusi praktis yang selama ini Anda cari untuk hasil maksimal.",
+        "Semua fitur penting sudah tersusun lengkap, mudah dipahami, dan langsung siap digunakan.",
+        "Hemat waktu dan tenaga dengan cara kerja yang jauh lebih cerdas dan terstruktur.",
+        "Sudah terbukti membantu banyak orang menyelesaikan pekerjaan dengan cepat.",
+        "Jangan lewatkan kesempatan spesial hari ini. Segera ambil penawarannya sekarang!"
+      ];
+
+      let loadedCount = 0;
+      const newScenes = new Array(files.length);
+
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const existing = scenes[idx];
+            newScenes[idx] = {
+              id: idx + 1,
+              imageObj: img,
+              imageDataUrl: e.target.result,
+              motionPreset: existing ? existing.motionPreset : MOTION_PRESETS[idx % MOTION_PRESETS.length].value,
+              motionPrompt: existing ? existing.motionPrompt : defaultPrompts[idx % defaultPrompts.length],
+              narration: existing ? existing.narration : defaultNarrations[idx % defaultNarrations.length],
+              duration: 7.0,
+              startTime: 0,
+              endTime: 7.0
+            };
+            loadedCount++;
+            if (loadedCount === files.length) {
+              scenes = newScenes;
+              recalculateTimeline();
+              renderScenesEditor();
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function handleSingleSceneImage(event, idx) {
+      const file = event.target.files?.[0];
+      if (!file || !scenes[idx]) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          scenes[idx].imageObj = img;
+          scenes[idx].imageDataUrl = e.target.result;
+          renderScenesEditor();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addEmptyScene() {
+      const idx = scenes.length;
+      scenes.push({
+        id: idx + 1,
+        imageObj: null,
+        imageDataUrl: "",
+        motionPreset: MOTION_PRESETS[idx % MOTION_PRESETS.length].value,
+        motionPrompt: "Kamera zoom in perlahan dengan pencahayaan sinematik lembut pada storyboard",
+        narration: `Ini adalah penjelasan lanjutan pada adegan ke-${idx + 1} yang semakin memperjelas keunggulan produk Anda.`,
+        duration: 7.0,
+        startTime: 0,
+        endTime: 7.0
+      });
+      recalculateTimeline();
+      renderScenesEditor();
+    }
+
+    function removeScene(idx) {
+      if (scenes.length <= 1) return;
+      scenes.splice(idx, 1);
+      recalculateTimeline();
+      renderScenesEditor();
+    }
+
+    function updateSceneMotionPreset(idx, val) {
+      if (!scenes[idx]) return;
+      scenes[idx].motionPreset = val;
+    }
+
+    function updateSceneMotionPrompt(idx, val) {
+      if (!scenes[idx]) return;
+      scenes[idx].motionPrompt = val.trim();
+    }
+
+    function updateSceneNarration(idx, val) {
+      if (!scenes[idx]) return;
+      scenes[idx].narration = val.trim();
+      recalculateTimeline();
+      renderScenesEditor();
+    }
+
+    function autoFillPromptsAndNarration() {
+      const templates = [
+        {
+          preset: "zoom-in",
+          prompt: "Kamera zoom in perlahan ke pusat perhatian storyboard dengan pencahayaan hangat",
+          narration: "Pernah mengalami masalah yang sama setiap hari? Saatnya beralih ke solusi yang jauh lebih cepat dan praktis!"
+        },
+        {
+          preset: "pan-right",
+          prompt: "Gerakan kamera menyapu halus dari kiri ke kanan menampilkan seluruh detail fitur pada gambar",
+          narration: "Lihat bagaimana setiap bagiannya dirancang rapi agar langsung mudah digunakan oleh siapa saja."
+        },
+        {
+          preset: "float-glow",
+          prompt: "Efek melayang sinematik dengan kilau cahaya lembut menonjolkan keunggulan utama",
+          narration: "Hasilnya jauh lebih maksimal, hemat waktu, dan memberikan nilai tambah nyata untuk kebutuhan Anda."
+        },
+        {
+          preset: "pulse-action",
+          prompt: "Zoom dinamis disertai partikel konfeti perayaan untuk ajakan bertindak yang kuat",
+          narration: "Tunggu apa lagi? Dapatkan penawaran spesialnya hari ini juga sebelum promonya berakhir!"
+        }
+      ];
+
+      scenes.forEach((sc, i) => {
+        const tpl = templates[i % templates.length];
+        sc.motionPreset = tpl.preset;
+        sc.motionPrompt = tpl.prompt;
+        sc.narration = tpl.narration;
+      });
+      recalculateTimeline();
+      renderScenesEditor();
+    }
+
+    function previewSingleScene(idx) {
+      if (!scenes[idx]) return;
+      initAudioSystem();
+      currentTimeSec = scenes[idx].startTime + 0.05;
+      playbackStartTime = performance.now() - currentTimeSec * 1000;
+      activeSceneIndex = idx;
+      lastSpokenScene = idx;
+      speakNarration(scenes[idx].narration);
     }
 
     function updateCanvasDimensions() {
@@ -337,253 +547,17 @@
       if (ratio === "9:16") {
         canvas.width = 720;
         canvas.height = 1280;
-      } else {
+      } else if (ratio === "16:9") {
         canvas.width = 1280;
         canvas.height = 720;
-      }
-    }
-
-    function spawnClickBurst(e) {
-      const rect = canvas.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
-      const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
-      for (let i = 0; i < 18; i++) {
-        const angle = (Math.PI * 2 * i) / 18;
-        const speed = 2 + Math.random() * 5;
-        burstParticles.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1.0,
-          color: ["#fbbf24", "#38bdf8", "#f472b6", "#ffffff"][i % 4]
-        });
-      }
-    }
-
-    // =========================================================================
-    // 4. UPLOAD GAMBAR PRODUK (100% UTUH)
-    // =========================================================================
-    function handleImageUpload(event) {
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
-      uploadedImages = [];
-      const strip = document.getElementById("thumbStrip");
-      strip.innerHTML = "";
-
-      files.forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            uploadedImages.push(img);
-            const thumb = document.createElement("img");
-            thumb.src = e.target.result;
-            thumb.className = "w-12 h-12 rounded-lg object-cover border border-indigo-400/50";
-            strip.appendChild(thumb);
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-
-      document.getElementById("uploadLabel").textContent = `✅ ${files.length} Gambar Produk Terpasang`;
-      document.getElementById("clearImgBtn").classList.remove("hidden");
-    }
-
-    function clearUploadedImages() {
-      uploadedImages = [];
-      document.getElementById("thumbStrip").innerHTML = "";
-      document.getElementById("uploadLabel").textContent = "📁 Pilih Gambar Produk (JPG/PNG)";
-      document.getElementById("clearImgBtn").classList.add("hidden");
-      document.getElementById("imageInput").value = "";
-    }
-
-    // =========================================================================
-    // 5. ANALISIS PERINTAH, HOOK & DURASI OTOMATIS
-    // =========================================================================
-    function extractProductDetails(prompt) {
-      const clean = prompt.trim() || "Produk Unggulan Digital";
-      const priceMatch = clean.match(/(Rp\s?[\d.,]+|\$\s?[\d.,]+)/i);
-      const price = priceMatch ? priceMatch[0] : "Harga Promo Spesial";
-      detectedPriceBadge = price;
-
-      let name = "Produk Unggulan";
-      const forMatch = clean.match(/(?:untuk|produk|aplikasi|brand)\s+([A-Za-z0-9\s]+?)(?:,|\.|yang|dengan|harga|$)/i);
-      if (forMatch && forMatch[1].trim().length > 2) {
-        name = forMatch[1].trim().split(" ").slice(0, 5).join(" ");
       } else {
-        name = clean.split(/[,.]/)[0].replace(/buatkan iklan presentasi untuk/i, "").trim().split(" ").slice(0, 4).join(" ") || "Solusi Pintar";
+        canvas.width = 1080;
+        canvas.height = 1080;
       }
-
-      const segments = clean.split(/[,.]/).map(s => s.trim()).filter(s => s.length > 8);
-      const benefit1 = segments[1] || "Dirancang praktis untuk mempercepat hasil kerja Anda setiap hari";
-      const benefit2 = segments[2] || "Mudah digunakan oleh siapa saja tanpa perlu keahlian teknis rumit";
-      const offer = segments.find(s => /harga|diskon|promo|gratis|rp|\$/i.test(s)) || `Dapatkan penawaran terbaik hari ini dengan ${price}`;
-
-      return { name, price, benefit1, benefit2, offer };
-    }
-
-    function estimateSpeechDuration(text) {
-      const words = text.trim().split(/\s+/).filter(Boolean).length;
-      return Math.max(6.5, Math.round((words / 2.2 + 1.8) * 10) / 10);
-    }
-
-    function recalculateTimeline() {
-      let cursor = 0;
-      slides.forEach((s) => {
-        s.duration = estimateSpeechDuration(s.narration);
-        s.startTime = cursor;
-        cursor += s.duration;
-        s.endTime = cursor;
-      });
-      totalDurationSec = Math.max(10, Math.round(cursor));
-      document.getElementById("totalDurationBadge").textContent = formatTime(totalDurationSec);
-      document.getElementById("timeDisplay").textContent = `${formatTime(currentTimeSec)} / ${formatTime(totalDurationSec)}`;
-    }
-
-    function regenerateFromPrompt() {
-      generatePresentation(false);
-    }
-
-    async function generatePresentation(autoPlayAfter = false) {
-      stopPlayback();
-      const prompt = document.getElementById("productPrompt").value;
-      const numChars = parseInt(document.getElementById("charCount").value, 10) || 3;
-      const apiKey = document.getElementById("geminiApiKey").value.trim();
-      const btn = document.getElementById("generateBtn");
-
-      btn.disabled = true;
-      btn.textContent = "⏳ Meriset Hook & Menyusun Slide Presentasi...";
-
-      let generated = null;
-
-      if (apiKey) {
-        try {
-          const sysInstruction = `Kamu adalah direktur kreatif iklan video presentasi Indonesia. Buat JSON valid tanpa markdown dengan format:
-{"hook":"kalimat hook pembuka memikat","slides":[{"title":"Judul Slide","bullets":["poin 1","poin 2","poin 3"],"narration":"narasi percakapan alami bahasa Indonesia sekitar 18-28 kata"}]}
-Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukti & Keunggulan, 5. Penawaran Spesial & CTA. Perintah produk: ${prompt}`;
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: sysInstruction }] }] })
-          });
-          const data = await res.json();
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-          if (jsonMatch) {
-            generated = JSON.parse(jsonMatch[0]);
-          }
-        } catch (err) {
-          console.warn("Fallback ke mesin lokal:", err);
-        }
-      }
-
-      if (!generated || !Array.isArray(generated.slides) || generated.slides.length < 3) {
-        const info = extractProductDetails(prompt);
-        selectedHook = `Berhenti buang waktu dengan cara lama! Kenali ${info.name}, solusi cerdas yang bikin hasil jauh lebih cepat.`;
-        generated = {
-          hook: selectedHook,
-          slides: [
-            {
-              title: "Masalah yang Sering Terjadi",
-              bullets: [
-                "Cara manual memakan banyak waktu dan tenaga",
-                "Hasil sering kurang maksimal dan bikin stres",
-                `Saatnya beralih ke solusi modern: ${info.name}`
-              ],
-              narration: `Halo semuanya! Pernah merasa kewalahan karena cara lama terlalu menyita waktu? Tenang, sekarang ada ${info.name} yang siap membantu Anda lebih cepat.`
-            },
-            {
-              title: `Memperkenalkan ${info.name}`,
-              bullets: [
-                info.benefit1,
-                "Tampilan simpel, langsung siap dipakai hari ini",
-                "Cocok untuk pemula maupun profesional"
-              ],
-              narration: `Betul sekali! ${info.name} hadir sebagai terobosan baru. ${info.benefit1}, sehingga pekerjaan Anda selesai jauh lebih rapi.`
-            },
-            {
-              title: "Fitur & Keunggulan Utama",
-              bullets: [
-                info.benefit2,
-                "Hemat biaya operasional tanpa langganan rumit",
-                "Didesain untuk memberikan hasil instan berkualitas"
-              ],
-              narration: `Lalu apa saja keunggulannya? ${info.benefit2}. Semuanya sudah dirancang lengkap dalam satu paket yang sangat praktis.`
-            },
-            {
-              title: "Bukti Nyata & Kepuasan Pengguna",
-              bullets: [
-                "Sudah membantu banyak pengguna menghemat waktu",
-                "Kualitas teruji dengan panduan yang jelas",
-                "Langsung terasa manfaatnya sejak pemakaian pertama"
-              ],
-              narration: `Saya sendiri sudah membuktikannya! Sejak menggunakan ${info.name}, prosesnya terasa jauh lebih ringan dan hasilnya benar-benar memuaskan.`
-            },
-            {
-              title: `Penawaran Spesial (${info.price})`,
-              bullets: [
-                info.offer,
-                "Kuota harga promo terbatas untuk hari ini",
-                "Klik link sekarang sebelum harga kembali normal!"
-              ],
-              narration: `Jangan sampai ketinggalan! ${info.offer}. Segera amankan akses ${info.name} sekarang juga sebelum promo berakhir!`
-            }
-          ]
-        };
-      } else {
-        extractProductDetails(prompt);
-      }
-
-      selectedHook = generated.hook;
-      slides = generated.slides.map((s, idx) => ({
-        index: idx,
-        title: s.title,
-        bullets: s.bullets || [],
-        narration: s.narration,
-        accent: SLIDE_ACCENTS[idx % SLIDE_ACCENTS.length],
-        character: CHARACTERS[idx % numChars]
-      }));
-
-      recalculateTimeline();
-      renderSlideEditor();
-
-      btn.disabled = false;
-      btn.textContent = "⚡ Buat Hook & Presentasi Otomatis";
-
-      if (autoPlayAfter) {
-        startPlayback(false);
-      }
-    }
-
-    function renderSlideEditor() {
-      document.getElementById("hookBanner").innerHTML = `<strong>🎯 Hook Terpilih:</strong> "${selectedHook}"`;
-      const container = document.getElementById("slideListEditor");
-      container.innerHTML = "";
-
-      slides.forEach((s, idx) => {
-        const card = document.createElement("div");
-        card.className = "p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5";
-        card.innerHTML = `
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold text-indigo-300">Slide ${idx + 1}: ${s.title}</span>
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono">${s.character.name} • ${s.duration.toFixed(1)}d</span>
-          </div>
-          <textarea rows="2" onchange="updateSlideNarration(${idx}, this.value)" class="w-full rounded-lg bg-slate-950 border border-slate-800 p-2 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none">${s.narration}</textarea>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    function updateSlideNarration(idx, newText) {
-      if (!slides[idx]) return;
-      slides[idx].narration = newText.trim();
-      recalculateTimeline();
-      renderSlideEditor();
     }
 
     // =========================================================================
-    // 6. SISTEM SUARA NARASI GANDA (BROWSER + CLOUD TTS) & AUDIO MIXER
+    // 4. SISTEM SUARA NARASI NATURAL (ANTI-BISU) & AUDIO MIXER MP4
     // =========================================================================
     function initAudioSystem() {
       if (!audioCtx) {
@@ -596,21 +570,28 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
       }
     }
 
+    function getVoiceParams() {
+      const style = document.getElementById("voiceStyle").value;
+      if (style === "warm") return { pitch: 1.06, rate: 0.98 };
+      if (style === "deep") return { pitch: 0.90, rate: 0.97 };
+      return { pitch: 1.04, rate: 1.03 }; // energetic
+    }
+
     function startBackgroundMusic() {
       stopBackgroundMusic();
       if (document.getElementById("bgmToggle").value === "off") return;
       initAudioSystem();
 
       bgmGain = audioCtx.createGain();
-      bgmGain.gain.value = 0.042;
+      bgmGain.gain.value = 0.04;
       bgmGain.connect(audioCtx.destination);
       bgmGain.connect(masterDest);
 
       const chords = [
-        [261.63, 329.63, 392.00, 493.88],
-        [220.00, 261.63, 329.63, 392.00],
-        [174.61, 220.00, 261.63, 349.23],
-        [196.00, 246.94, 293.66, 392.00]
+        [261.63, 329.63, 392.00],
+        [220.00, 261.63, 329.63],
+        [174.61, 220.00, 261.63],
+        [196.00, 246.94, 293.66]
       ];
       let step = 0;
 
@@ -655,12 +636,14 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
       }
     }
 
-    function speakNarration(text, character) {
+    function speakNarration(text) {
       stopAllSpeech();
+      if (!text) return;
       initAudioSystem();
 
       const mode = document.getElementById("ttsEngine").value;
       const statusEl = document.getElementById("audioStatusText");
+      const params = getVoiceParams();
       const voices = ("speechSynthesis" in window) ? window.speechSynthesis.getVoices() : [];
       const idVoice = voices.find(v => /id[-_]ID/i.test(v.lang) || /indonesia/i.test(v.name));
 
@@ -670,22 +653,22 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
         const utter = new SpeechSynthesisUtterance(text);
         if (idVoice) utter.voice = idVoice;
         utter.lang = "id-ID";
-        utter.pitch = character ? character.pitch : 1.0;
-        utter.rate = character ? character.rate : 1.02;
+        utter.pitch = params.pitch;
+        utter.rate = params.rate;
         utter.volume = 1.0;
         utter.onstart = () => {
-          statusEl.textContent = `🔊 Berbicara (${character?.name || "Narator"}): Browser Neural TTS Aktif`;
+          statusEl.textContent = "🔊 Suara Narator Aktif (Browser Neural TTS Indonesia)";
         };
         utter.onerror = () => {
-          playCloudTTSFallback(text, character);
+          playCloudTTSFallback(text, params);
         };
         window.speechSynthesis.speak(utter);
       } else {
-        playCloudTTSFallback(text, character);
+        playCloudTTSFallback(text, params);
       }
     }
 
-    function playCloudTTSFallback(text, character) {
+    function playCloudTTSFallback(text, params) {
       const statusEl = document.getElementById("audioStatusText");
       const chunks = text.match(/.{1,170}(?:\s|$)/g) || [text];
       let chunkIdx = 0;
@@ -696,7 +679,7 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
         const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=${q}`;
         const audio = new Audio(url);
         audio.crossOrigin = "anonymous";
-        audio.playbackRate = character ? character.rate : 1.0;
+        audio.playbackRate = params.rate;
         currentCloudAudio = audio;
 
         try {
@@ -706,14 +689,11 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
         } catch (e) {}
 
         audio.onplay = () => {
-          statusEl.textContent = `🔊 Berbicara (${character?.name || "Narator"}): Cloud TTS Indonesia Aktif`;
+          statusEl.textContent = "🔊 Suara Narator Aktif (Cloud TTS Indonesia)";
         };
         audio.onended = () => {
           chunkIdx++;
           playNextChunk();
-        };
-        audio.onerror = () => {
-          statusEl.textContent = "⚠️ Koneksi Cloud TTS terhambat, gunakan suara lokal.";
         };
         audio.play().catch(() => {});
       };
@@ -723,26 +703,25 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
 
     function testVoiceAudio() {
       initAudioSystem();
-      speakNarration("Halo! Suara narator presentasi sinematik sudah aktif dan siap merekam video iklan Anda.", CHARACTERS[0]);
+      speakNarration("Halo! Suara narator untuk storyboard Anda sudah aktif dan siap digunakan.");
     }
 
     // =========================================================================
-    // 7. PEMUTARAN TIMELINE & PEREKAMAN VIDEO MP4
+    // 5. PEMUTARAN TIMELINE & PEREKAMAN VIDEO MP4
     // =========================================================================
     function startPlayback(forRecording = false) {
-      if (!slides.length) generatePresentation(false);
       initAudioSystem();
       stopAllSpeech();
 
       isPlaying = true;
       currentTimeSec = 0;
-      lastSpokenSlide = -1;
+      lastSpokenScene = -1;
       playbackStartTime = performance.now();
 
       document.getElementById("playOverlay").classList.add("hidden");
       document.getElementById("stageStatusLabel").textContent = forRecording
-        ? "🔴 Merekam Video Presentasi Sinematik + Audio..."
-        : "▶ Memutar Presentasi Interaktif";
+        ? "🔴 Merekam Video Storyboard + Narasi..."
+        : "▶ Memutar Video Storyboard";
 
       startBackgroundMusic();
     }
@@ -752,7 +731,7 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
       stopAllSpeech();
       stopBackgroundMusic();
       document.getElementById("playOverlay").classList.remove("hidden");
-      document.getElementById("stageStatusLabel").textContent = "Panggung Presentasi Interaktif Siap";
+      document.getElementById("stageStatusLabel").textContent = "Preview Storyboard Siap Diputar";
     }
 
     function seekTimeline(event) {
@@ -760,7 +739,7 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
       const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
       currentTimeSec = ratio * totalDurationSec;
       playbackStartTime = performance.now() - currentTimeSec * 1000;
-      lastSpokenSlide = -1;
+      lastSpokenScene = -1;
     }
 
     function startRecordingMP4() {
@@ -784,7 +763,7 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
 
       recordedChunks = [];
       mediaRecorder = chosenMime
-        ? new MediaRecorder(combinedStream, { mimeType: chosenMime, videoBitsPerSecond: 5500000 })
+        ? new MediaRecorder(combinedStream, { mimeType: chosenMime, videoBitsPerSecond: 6000000 })
         : new MediaRecorder(combinedStream);
 
       mediaRecorder.ondataavailable = (e) => {
@@ -799,7 +778,7 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `Iklan_Presentasi_Pro_${Date.now()}.mp4`;
+        a.download = `Video_Storyboard_Pro_${Date.now()}.mp4`;
         a.click();
         URL.revokeObjectURL(url);
       };
@@ -811,7 +790,7 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
     }
 
     // =========================================================================
-    // 8. RENDER ENGINE PRESENTASI PROFESIONAL & MULTI-KARAKTER 3D (60 FPS)
+    // 6. RENDER ENGINE IMAGE-TO-VIDEO MOTION (60 FPS, 100% PRESERVASI GAMBAR)
     // =========================================================================
     function formatTime(sec) {
       const m = Math.floor(sec / 60);
@@ -836,220 +815,10 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
       return lines;
     }
 
-    function drawStudioBackground(ctx, W, H, timeSec, accent) {
-      const theme = document.getElementById("slideTheme").value;
-      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      if (theme === "royal") {
-        bgGrad.addColorStop(0, "#0b071e");
-        bgGrad.addColorStop(0.5, "#1b1145");
-        bgGrad.addColorStop(1, "#070918");
-      } else if (theme === "emerald") {
-        bgGrad.addColorStop(0, "#041316");
-        bgGrad.addColorStop(0.5, "#0a282d");
-        bgGrad.addColorStop(1, "#040b12");
-      } else {
-        bgGrad.addColorStop(0, "#060914");
-        bgGrad.addColorStop(0.5, "#0e162e");
-        bgGrad.addColorStop(1, "#050711");
-      }
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, W, H);
-
-      // Aurora Glow Berputar di Sudut
-      const glow1 = ctx.createRadialGradient(
-        W * (0.2 + Math.sin(timeSec * 0.4) * 0.08),
-        H * 0.25,
-        20,
-        W * 0.25,
-        H * 0.25,
-        W * 0.55
-      );
-      glow1.addColorStop(0, accent.primary + "33");
-      glow1.addColorStop(1, "transparent");
-      ctx.fillStyle = glow1;
-      ctx.fillRect(0, 0, W, H);
-
-      // Lantai Studio Grid Perspektif 3D Bergerak
-      ctx.save();
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
-      ctx.lineWidth = 1;
-      const horizonY = H * 0.78;
-      for (let i = -8; i <= 8; i++) {
-        ctx.beginPath();
-        ctx.moveTo(W / 2 + i * 70, horizonY);
-        ctx.lineTo(W / 2 + i * 240, H);
-        ctx.stroke();
-      }
-      const gridOffset = (timeSec * 35) % 36;
-      for (let y = horizonY; y < H; y += 36) {
-        ctx.beginPath();
-        ctx.moveTo(0, y + gridOffset * 0.5);
-        ctx.lineTo(W, y + gridOffset * 0.5);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // Partikel Bokeh Melayang
-      ambientOrbs.forEach((p) => {
-        p.x = (p.x + p.vx + 1) % 1;
-        p.y = (p.y + p.vy + 1) % 1;
-        ctx.fillStyle = `hsla(${p.hue}, 90%, 65%, ${p.alpha})`;
-        ctx.beginPath();
-        ctx.arc(p.x * W, p.y * H, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    function drawCharacter3D(ctx, char, x, y, scale, isSpeaking, time) {
-      ctx.save();
-      ctx.translate(x, y);
-      const energy = isSpeaking ? Math.abs(Math.sin(time * 8.5)) * 8 : Math.sin(time * 2.2 + char.id) * 2.5;
-      const headTilt = isSpeaking ? Math.sin(time * 4.5) * 0.06 : Math.sin(time * 1.5 + char.id) * 0.02;
-      ctx.scale(scale, scale);
-
-      // Cincin Gelombang Suara & Sorotan Spotlight di Bawah Karakter
-      if (isSpeaking) {
-        const pulseR = 65 + Math.sin(time * 10) * 10;
-        ctx.strokeStyle = char.accent + "99";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.ellipse(0, 8, pulseR, 18, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        const glow = ctx.createRadialGradient(0, -45, 10, 0, -45, 125);
-        glow.addColorStop(0, char.outfit + "66");
-        glow.addColorStop(1, "transparent");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(0, -45, 125, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Badan / Jas Modern dengan Shading 3D
-      const bodyGrad = ctx.createLinearGradient(-44, -60, 44, 10);
-      bodyGrad.addColorStop(0, char.accent);
-      bodyGrad.addColorStop(1, char.outfit);
-      ctx.fillStyle = bodyGrad;
-      ctx.beginPath();
-      ctx.roundRect(-44, -60 - energy, 88, 70, [28, 28, 10, 10]);
-      ctx.fill();
-
-      // Kerah Kemeja Putih
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.moveTo(-14, -60 - energy);
-      ctx.lineTo(0, -38 - energy);
-      ctx.lineTo(14, -60 - energy);
-      ctx.closePath();
-      ctx.fill();
-
-      // Tangan Aktif Menunjuk ke Slide Presentasi
-      ctx.strokeStyle = char.skin;
-      ctx.lineWidth = 11;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      if (isSpeaking) {
-        const gesture = Math.sin(time * 7) * 12;
-        ctx.moveTo(-38, -42 - energy);
-        ctx.lineTo(-82, -74 - energy + gesture);
-      } else {
-        ctx.moveTo(-38, -42 - energy);
-        ctx.lineTo(-50, -14 - energy);
-      }
-      ctx.stroke();
-
-      // Kepala dengan Rotasi Ekspresif
-      ctx.save();
-      ctx.translate(0, -94 - energy);
-      ctx.rotate(headTilt);
-
-      // Wajah 3D Shading
-      const faceGrad = ctx.createRadialGradient(-8, -8, 4, 0, 0, 36);
-      faceGrad.addColorStop(0, "#fff1e0");
-      faceGrad.addColorStop(0.4, char.skin);
-      faceGrad.addColorStop(1, "#c68b59");
-      ctx.fillStyle = faceGrad;
-      ctx.beginPath();
-      ctx.arc(0, 0, 35, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Rambut
-      ctx.fillStyle = char.hair;
-      ctx.beginPath();
-      ctx.arc(0, -8, 36, Math.PI, Math.PI * 2);
-      ctx.fill();
-
-      // Alis Ekspresif
-      const browLift = isSpeaking ? Math.abs(Math.sin(time * 6)) * 3 : 0;
-      ctx.strokeStyle = char.hair;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(-18, -11 - browLift);
-      ctx.lineTo(-6, -12 - browLift);
-      ctx.moveTo(6, -12 - browLift);
-      ctx.lineTo(18, -11 - browLift);
-      ctx.stroke();
-
-      // Mata + Kilau Cahaya
-      const blink = Math.sin(time * 2.8 + char.id) > 0.97;
-      ctx.fillStyle = "#0f172a";
-      if (blink) {
-        ctx.fillRect(-17, -2, 11, 2.5);
-        ctx.fillRect(6, -2, 11, 2.5);
-      } else {
-        ctx.beginPath();
-        ctx.arc(-11, -1, 4.3, 0, Math.PI * 2);
-        ctx.arc(11, -1, 4.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(-12.5, -2.5, 1.5, 0, Math.PI * 2);
-        ctx.arc(9.5, -2.5, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Kacamata Modern
-      if (char.glasses) {
-        ctx.strokeStyle = "#f8fafc";
-        ctx.lineWidth = 2.3;
-        ctx.strokeRect(-22, -9, 19, 14);
-        ctx.strokeRect(3, -9, 19, 14);
-        ctx.beginPath();
-        ctx.moveTo(-3, -2);
-        ctx.lineTo(3, -2);
-        ctx.stroke();
-      }
-
-      // Mulut Lip-Sync Dinamis
-      ctx.fillStyle = "#991b1b";
-      ctx.beginPath();
-      if (isSpeaking) {
-        const mouthOpen = 3.5 + Math.abs(Math.sin(time * 17)) * 7;
-        ctx.ellipse(0, 15, 7.5, mouthOpen, 0, 0, Math.PI * 2);
-      } else {
-        ctx.arc(0, 13, 7.5, 0.15 * Math.PI, 0.85 * Math.PI);
-      }
-      ctx.fill();
-      ctx.restore();
-
-      // Nameplate Presenter
-      ctx.fillStyle = isSpeaking ? "#fbbf24" : "rgba(15, 23, 42, 0.9)";
-      ctx.beginPath();
-      ctx.roundRect(-58, 12, 116, 24, 12);
-      ctx.fill();
-      ctx.fillStyle = isSpeaking ? "#0f172a" : "#f8fafc";
-      ctx.font = "bold 11px 'Plus Jakarta Sans', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(char.name, 0, 28);
-
-      ctx.restore();
-    }
-
     function renderLoop(now = performance.now()) {
       const timeSec = now / 1000;
       const W = canvas.width;
       const H = canvas.height;
-      const isPortrait = H > W;
 
       if (isPlaying) {
         currentTimeSec = (now - playbackStartTime) / 1000;
@@ -1069,217 +838,131 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
         document.getElementById("recordPercent").textContent = `${Math.round(pct)}%`;
       }
 
-      if (slides.length > 0) {
-        const foundIdx = slides.findIndex(s => currentTimeSec >= s.startTime && currentTimeSec < s.endTime);
-        activeSlideIndex = foundIdx !== -1 ? foundIdx : slides.length - 1;
+      if (scenes.length > 0) {
+        const foundIdx = scenes.findIndex(s => currentTimeSec >= s.startTime && currentTimeSec < s.endTime);
+        activeSceneIndex = foundIdx !== -1 ? foundIdx : scenes.length - 1;
 
-        if (isPlaying && activeSlideIndex !== lastSpokenSlide) {
-          lastSpokenSlide = activeSlideIndex;
-          const activeSlide = slides[activeSlideIndex];
-          speakNarration(activeSlide.narration, activeSlide.character);
+        if (isPlaying && activeSceneIndex !== lastSpokenScene) {
+          lastSpokenScene = activeSceneIndex;
+          speakNarration(scenes[activeSceneIndex].narration);
         }
       }
 
-      const currentSlide = slides[activeSlideIndex];
-      const accent = currentSlide ? currentSlide.accent : SLIDE_ACCENTS[0];
+      // 1. LATAR BELAKANG AMBIENT STUDIO
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, "#070b16");
+      bgGrad.addColorStop(0.5, "#111a34");
+      bgGrad.addColorStop(1, "#060913");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
 
-      // 1. LATAR BELAKANG STUDIO 3D
-      drawStudioBackground(ctx, W, H, timeSec, accent);
+      const sc = scenes[activeSceneIndex];
+      if (sc) {
+        const sceneElapsed = Math.max(0, currentTimeSec - sc.startTime);
+        const progress = Math.min(1, sceneElapsed / (sc.duration || 7));
+        const fadeIn = Math.min(1, sceneElapsed / 0.45);
 
-      if (currentSlide) {
-        const slideElapsed = Math.max(0, currentTimeSec - currentSlide.startTime);
-        const slideProgress = Math.min(1, slideElapsed / (currentSlide.duration || 8));
-        // Animasi Masuk Slide (Ease-Out Cubic selama 0.55 detik pertama)
-        const enterT = Math.min(1, slideElapsed / 0.55);
-        const easeOut = 1 - Math.pow(1 - enterT, 3);
-        const slideOffsetX = (1 - easeOut) * -45;
+        // Hitung transformasi gerak berdasarkan Preset & Prompt Image-to-Video
+        let scaleMult = 1.0;
+        let offsetX = 0;
+        let offsetY = 0;
 
-        // 2. KARTU PRESENTASI EKSEKUTIF (KEYNOTE GLASS CARD)
-        const cardX = (isPortrait ? 34 : 46) + slideOffsetX;
-        const cardY = isPortrait ? 38 : 38;
-        const cardW = isPortrait ? W - 68 : W * 0.61;
-        const cardH = isPortrait ? H * 0.56 : H - 148;
+        if (sc.motionPreset === "zoom-in") {
+          scaleMult = 1.0 + progress * 0.12;
+        } else if (sc.motionPreset === "zoom-out") {
+          scaleMult = 1.12 - progress * 0.12;
+        } else if (sc.motionPreset === "pan-right") {
+          scaleMult = 1.08;
+          offsetX = (progress - 0.5) * 46;
+        } else if (sc.motionPreset === "pan-left") {
+          scaleMult = 1.08;
+          offsetX = (0.5 - progress) * 46;
+        } else if (sc.motionPreset === "float-glow") {
+          scaleMult = 1.04 + Math.sin(timeSec * 2.2) * 0.02;
+          offsetY = Math.sin(timeSec * 2.5) * 10;
+        } else if (sc.motionPreset === "pulse-action") {
+          scaleMult = 1.04 + Math.abs(Math.sin(timeSec * 3.5)) * 0.04;
+        }
 
         ctx.save();
-        ctx.globalAlpha = 0.25 + easeOut * 0.75;
+        ctx.globalAlpha = fadeIn;
 
-        // Shadow & Glass Body
-        ctx.fillStyle = "rgba(10, 16, 32, 0.92)";
-        ctx.strokeStyle = accent.primary + "88";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(cardX, cardY, cardW, cardH, 26);
-        ctx.fill();
-        ctx.stroke();
-
-        // Top Accent Gradient Bar di Dalam Kartu Presentasi
-        const topBarGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY);
-        topBarGrad.addColorStop(0, accent.primary);
-        topBarGrad.addColorStop(1, accent.secondary);
-        ctx.fillStyle = topBarGrad;
-        ctx.beginPath();
-        ctx.roundRect(cardX + 24, cardY + 20, cardW - 48, 6, 3);
-        ctx.fill();
-
-        // Header Badge Slide & Kategori
-        ctx.fillStyle = accent.primary + "33";
-        ctx.beginPath();
-        ctx.roundRect(cardX + 24, cardY + 38, 220, 30, 15);
-        ctx.fill();
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "800 12px 'Plus Jakarta Sans', sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(`SLIDE 0${activeSlideIndex + 1} • ${accent.badge}`, cardX + 38, cardY + 57);
-
-        // Tag Kanan Atas
-        ctx.fillStyle = "#fbbf24";
-        ctx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText(accent.tag, cardX + cardW - 28, cardY + 57);
-
-        // Judul Utama Slide
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = `800 ${isPortrait ? 27 : 32}px 'Plus Jakarta Sans', sans-serif`;
-        const titleLines = wrapTextLines(ctx, currentSlide.title, cardW - 52);
-        let textY = cardY + 105;
-        titleLines.forEach((line) => {
-          ctx.fillText(line, cardX + 26, textY);
-          textY += 38;
-        });
-
-        // Kartu Poin-Poin Presentasi dengan Animasi Masuk Bertahap
-        textY += 10;
-        currentSlide.bullets.forEach((bullet, bIdx) => {
-          const triggerAt = bIdx * 0.22;
-          const itemAnim = !isPlaying ? 1 : Math.max(0, Math.min(1, (slideProgress - triggerAt) / 0.14));
-          if (itemAnim > 0) {
-            ctx.save();
-            ctx.globalAlpha *= itemAnim;
-            const itemShift = (1 - itemAnim) * 24;
-
-            const bLines = wrapTextLines(ctx, bullet, cardW - 110);
-            const boxH = Math.max(46, bLines.length * 26 + 20);
-
-            // Box Kartu Per Poin
-            ctx.fillStyle = "rgba(30, 41, 59, 0.65)";
-            ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.roundRect(cardX + 26 + itemShift, textY - 22, cardW - 52, boxH, 14);
-            ctx.fill();
-            ctx.stroke();
-
-            // Ikon Nomor / Centang Bercahaya
-            ctx.fillStyle = accent.primary;
-            ctx.beginPath();
-            ctx.arc(cardX + 48 + itemShift, textY + (boxH - 44) / 2 - 1, 13, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "800 12px 'Plus Jakarta Sans', sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("✓", cardX + 48 + itemShift, textY + (boxH - 44) / 2 + 3);
-
-            // Teks Poin
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#f1f5f9";
-            ctx.font = `600 ${isPortrait ? 17 : 19}px 'Plus Jakarta Sans', sans-serif`;
-            let lineY = textY + 3;
-            bLines.forEach((bl) => {
-              ctx.fillText(bl, cardX + 72 + itemShift, lineY);
-              lineY += 26;
-            });
-
-            textY += boxH + 12;
-            ctx.restore();
-          }
-        });
-
-        // Strip Indikator Mini-Slide di Bagian Bawah Kartu Presentasi
-        const pillW = (cardW - 52 - (slides.length - 1) * 8) / slides.length;
-        slides.forEach((_, idx) => {
-          ctx.fillStyle = idx === activeSlideIndex ? accent.primary : "rgba(148, 163, 184, 0.22)";
-          ctx.beginPath();
-          ctx.roundRect(cardX + 26 + idx * (pillW + 8), cardY + cardH - 22, pillW, 6, 3);
-          ctx.fill();
-        });
-
-        ctx.restore();
-
-        // 3. KARTU VISUAL PRODUK + HARGA PROMO BERDENYUT (100% UTUH)
-        const prodX = isPortrait ? 34 : cardX + cardW + 26;
-        const prodY = isPortrait ? cardY + cardH + 18 : 38;
-        const prodW = isPortrait ? W - 68 : W - prodX - 46;
-        const prodH = isPortrait ? H * 0.20 : H * 0.45;
-
-        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-        ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(prodX, prodY, prodW, prodH, 22);
-        ctx.fill();
-        ctx.stroke();
-
-        if (uploadedImages.length > 0) {
-          const img = uploadedImages[activeSlideIndex % uploadedImages.length];
-          const zoom = 1.02 + Math.sin(timeSec * 0.9) * 0.04;
-          const panX = Math.cos(timeSec * 0.6) * 6;
-          const scaleFit = Math.min((prodW - 24) / img.width, (prodH - 24) / img.height) * zoom;
-          const drawW = img.width * scaleFit;
-          const drawH = img.height * scaleFit;
+        if (sc.imageObj) {
+          // Blurred Backdrop mengisi area kosong secara elegan
           ctx.save();
+          ctx.filter = "blur(26px) brightness(0.35)";
+          const coverScale = Math.max(W / sc.imageObj.width, H / sc.imageObj.height);
+          const cw = sc.imageObj.width * coverScale;
+          const ch = sc.imageObj.height * coverScale;
+          ctx.drawImage(sc.imageObj, (W - cw) / 2, (H - ch) / 2, cw, ch);
+          ctx.restore();
+
+          // Gambar Storyboard Asli 100% UTUH (Tidak Terpotong / Distorsi)
+          const pad = 28;
+          const maxW = W - pad * 2;
+          const maxH = H - (document.getElementById("subtitleToggle").value === "on" ? 150 : 60);
+          const fitScale = Math.min(maxW / sc.imageObj.width, maxH / sc.imageObj.height) * scaleMult;
+          const drawW = sc.imageObj.width * fitScale;
+          const drawH = sc.imageObj.height * fitScale;
+          const drawX = (W - drawW) / 2 + offsetX;
+          const drawY = (H - drawH) / 2 - (document.getElementById("subtitleToggle").value === "on" ? 30 : 0) + offsetY;
+
+          // Shadow lembut di belakang frame storyboard
+          ctx.save();
+          ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+          ctx.shadowBlur = 32;
           ctx.beginPath();
-          ctx.roundRect(prodX + 8, prodY + 8, prodW - 16, prodH - 16, 16);
+          ctx.roundRect(drawX, drawY, drawW, drawH, 18);
           ctx.clip();
-          ctx.drawImage(img, prodX + (prodW - drawW) / 2 + panX, prodY + (prodH - drawH) / 2, drawW, drawH);
+          ctx.drawImage(sc.imageObj, drawX, drawY, drawW, drawH);
           ctx.restore();
         } else {
-          // Tampilan Mockup Showcase Dinamis Jika Belum Upload Gambar
-          const pulseScale = 1 + Math.sin(timeSec * 3) * 0.03;
-          ctx.save();
-          ctx.translate(prodX + prodW / 2, prodY + prodH / 2);
-          ctx.scale(pulseScale, pulseScale);
-          ctx.fillStyle = accent.primary + "33";
+          // Placeholder Interaktif Jika Gambar Storyboard Belum Diupload
+          const boxW = W * 0.82;
+          const boxH = H * 0.56;
+          const boxX = (W - boxW) / 2 + offsetX * 0.3;
+          const boxY = (H - boxH) / 2 - 20 + offsetY * 0.3;
+
+          ctx.fillStyle = "rgba(30, 41, 59, 0.75)";
+          ctx.strokeStyle = "rgba(99, 102, 241, 0.5)";
+          ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(0, -14, 34, 0, Math.PI * 2);
+          ctx.roundRect(boxX, boxY, boxW, boxH, 24);
           ctx.fill();
-          ctx.fillStyle = "#fbbf24";
-          ctx.font = "28px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("🚀", 0, -4);
+          ctx.stroke();
+
           ctx.fillStyle = "#f8fafc";
-          ctx.font = "800 15px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillText(detectedPriceBadge, 0, 32);
-          ctx.restore();
+          ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`🖼️ ADEGAN STORYBOARD #${activeSceneIndex + 1}`, W / 2, boxY + boxH / 2 - 26);
+
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "500 14px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText("Upload gambar storyboard di panel kiri untuk tampil di sini", W / 2, boxY + boxH / 2 + 4);
+
+          ctx.fillStyle = "#fbbf24";
+          ctx.font = "600 12px 'Plus Jakarta Sans', sans-serif";
+          const promptLines = wrapTextLines(ctx, `Prompt Gerak: "${sc.motionPrompt}"`, boxW - 48);
+          let py = boxY + boxH / 2 + 38;
+          promptLines.slice(0, 2).forEach(pl => {
+            ctx.fillText(pl, W / 2, py);
+            py += 20;
+          });
         }
 
-        // Badge Harga Melayang di Pojok Kartu Produk
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath();
-        ctx.roundRect(prodX + prodW - 145, prodY - 12, 135, 28, 14);
-        ctx.fill();
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "800 12px 'Plus Jakarta Sans', sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(detectedPriceBadge, prodX + prodW - 77, prodY + 6);
-
-        // 4. PANGGUNG MULTI-KARAKTER 3D (2 - 5 KARAKTER)
-        const numChars = parseInt(document.getElementById("charCount").value, 10) || 3;
-        const stageCenterX = isPortrait ? W / 2 : prodX + prodW / 2;
-        const stageBaseY = isPortrait ? H - 64 : H - 66;
-        const spacing = isPortrait ? Math.min(126, (W - 90) / numChars) : Math.min(92, (prodW - 16) / numChars);
-
-        for (let i = 0; i < numChars; i++) {
-          const c = CHARACTERS[i];
-          const isSpeaker = currentSlide.character.id === c.id;
-          const offsetX = (i - (numChars - 1) / 2) * spacing;
-          const charScale = isSpeaker ? (isPortrait ? 1.06 : 0.94) : (isPortrait ? 0.84 : 0.72);
-          drawCharacter3D(ctx, c, stageCenterX + offsetX, stageBaseY, charScale, isSpeaker, timeSec);
+        // Efek Partikel Cahaya / Konfeti sesuai Preset Gerak
+        if (sc.motionPreset === "float-glow" || sc.motionPreset === "zoom-in") {
+          sparkles.forEach((sp) => {
+            sp.y = (sp.y + sp.vy + 1) % 1;
+            ctx.fillStyle = `rgba(251, 191, 36, ${sp.alpha})`;
+            ctx.beginPath();
+            ctx.arc(sp.x * W, sp.y * H, sp.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
         }
 
-        // 5. KONFETI PERAYAAN OTOMATIS DI SLIDE PENAWARAN TERAKHIR
-        if (activeSlideIndex === slides.length - 1) {
-          confettiPieces.forEach((cp) => {
+        if (sc.motionPreset === "pulse-action") {
+          confetti.forEach((cp) => {
             cp.y = (cp.y + cp.vy) % 1;
             cp.rot += cp.vrot;
             ctx.save();
@@ -1291,34 +974,37 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
           });
         }
 
-        // 6. SUBTITLE TELEPROMPTER SINEMATIK DI BAWAH
-        ctx.fillStyle = "rgba(2, 6, 23, 0.88)";
-        ctx.fillRect(0, H - 38, W, 38);
-        ctx.fillStyle = "#fbbf24";
-        ctx.font = "800 13px 'Plus Jakarta Sans', sans-serif";
-        ctx.textAlign = "center";
-        const shortSub = currentSlide.narration.length > 96
-          ? currentSlide.narration.slice(0, 93) + "..."
-          : currentSlide.narration;
-        ctx.fillText(`${currentSlide.character.name}: "${shortSub}"`, W / 2, H - 14);
-      }
-
-      // 7. RENDER KLIK INTERAKTIF BURST PARTICLES
-      for (let i = burstParticles.length - 1; i >= 0; i--) {
-        const bp = burstParticles[i];
-        bp.x += bp.vx;
-        bp.y += bp.vy;
-        bp.life -= 0.03;
-        if (bp.life <= 0) {
-          burstParticles.splice(i, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.globalAlpha = bp.life;
-        ctx.fillStyle = bp.color;
+        // Badge Nomor Adegan di Pojok Kiri Atas
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
         ctx.beginPath();
-        ctx.arc(bp.x, bp.y, 4.5, 0, Math.PI * 2);
+        ctx.roundRect(22, 22, 132, 30, 15);
         ctx.fill();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`SCENE ${activeSceneIndex + 1} / ${scenes.length}`, 88, 41);
+
+        // Subtitle Sinematik di Bagian Bawah
+        if (document.getElementById("subtitleToggle").value === "on" && sc.narration) {
+          ctx.font = `700 ${W < 800 ? 18 : 22}px 'Plus Jakarta Sans', sans-serif`;
+          const subLines = wrapTextLines(ctx, sc.narration, W - 72);
+          const boxHeight = subLines.length * 28 + 24;
+          const boxY = H - boxHeight - 24;
+
+          ctx.fillStyle = "rgba(2, 6, 23, 0.84)";
+          ctx.beginPath();
+          ctx.roundRect(24, boxY, W - 48, boxHeight, 16);
+          ctx.fill();
+
+          ctx.fillStyle = "#ffffff";
+          ctx.textAlign = "center";
+          let sy = boxY + 30;
+          subLines.forEach((line) => {
+            ctx.fillText(line, W / 2, sy);
+            sy += 28;
+          });
+        }
+
         ctx.restore();
       }
 
@@ -1326,7 +1012,7 @@ Buat tepat 5 slide: 1. Hook & Masalah, 2. Solusi Produk, 3. Fitur Utama, 4. Bukt
     }
 
     // =========================================================================
-    // 9. EXPORT KODE SINGLE-FILE INDEX.HTML UNTUK GITHUB PAGES
+    // 7. EXPORT KODE SINGLE-FILE INDEX.HTML UNTUK GITHUB PAGES
     // =========================================================================
     function downloadSourceHTML() {
       const fullHTML = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
